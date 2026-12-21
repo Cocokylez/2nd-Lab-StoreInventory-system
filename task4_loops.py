@@ -86,6 +86,31 @@ def add_item(stock, parts):
     print(f"Added: {name} ({sku}) x{qty} at {format_price(price)}")
 
 
+def update_stock(stock, command, parts):
+    if len(parts) < 3:
+        print("Missing details")
+        return
+    qty = parse_quantity(parts[2])
+    if qty is None or qty == 0:
+        print("Invalid quantity")
+        return
+
+    sku = parts[1].upper()
+    if sku not in stock:
+        print(f"Unknown SKU: {sku}")
+        return
+
+    item = stock[sku]
+    if command == "RESTOCK":
+        item["qty"] += qty
+        print(f"Restocked: {item['name']} now {item['qty']}")
+    elif qty > item["qty"]:
+        print(f"Not enough stock: only {item['qty']} left")
+    else:
+        item["qty"] -= qty
+        print(f"Sold: {qty} x {item['name']}. Left: {item['qty']}")
+
+
 def print_report(stock):
     if not stock:
         print("No items")
@@ -116,6 +141,8 @@ def main():
             break
         if command == "ADD":
             add_item(stock, parts)
+        elif command in ("SELL", "RESTOCK"):
+            update_stock(stock, command, parts)
         elif command == "REPORT":
             print_report(stock)
         else:
