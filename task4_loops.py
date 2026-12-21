@@ -45,6 +45,7 @@
 
 from math import isfinite
 
+from task1_bughunt import inventory_summary
 from task2_functions import format_price
 
 
@@ -85,6 +86,20 @@ def add_item(stock, parts):
     print(f"Added: {name} ({sku}) x{qty} at {format_price(price)}")
 
 
+def print_report(stock):
+    if not stock:
+        print("No items")
+        return
+
+    for sku in sorted(stock):
+        item = stock[sku]
+        price = format_price(item["price"])
+        print(f"{sku} | {item['name']} | {item['qty']} | {price}")
+
+    _, total, _ = inventory_summary(stock.values())
+    print(f"Total value: {format_price(total)}")
+
+
 def main():
     stock = {}
     while True:
@@ -101,6 +116,8 @@ def main():
             break
         if command == "ADD":
             add_item(stock, parts)
+        elif command == "REPORT":
+            print_report(stock)
         else:
             print(f"Unknown command: {command}")
 
