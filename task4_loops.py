@@ -43,4 +43,67 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+from math import isfinite
+
+from task2_functions import format_price
+
+
+def parse_quantity(text):
+    if not text.isdecimal():
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+def add_item(stock, parts):
+    if len(parts) < 5:
+        print("Missing details")
+        return
+
+    sku = parts[1].upper()
+    qty = parse_quantity(parts[2])
+    if qty is None:
+        print("Invalid quantity")
+        return
+
+    try:
+        price = float(parts[3])
+    except ValueError:
+        print("Invalid price")
+        return
+    if not isfinite(price) or price <= 0:
+        print("Invalid price")
+        return
+    if sku in stock:
+        print(f"SKU exists: {sku}")
+        return
+
+    name = " ".join(parts[4:]).title()
+    stock[sku] = {"name": name, "qty": qty, "price": price}
+    print(f"Added: {name} ({sku}) x{qty} at {format_price(price)}")
+
+
+def main():
+    stock = {}
+    while True:
+        try:
+            parts = input().split()
+        except EOFError:
+            break
+        if not parts:
+            continue
+
+        command = parts[0].upper()
+        if command == "QUIT":
+            print("Bye")
+            break
+        if command == "ADD":
+            add_item(stock, parts)
+        else:
+            print(f"Unknown command: {command}")
+
+
+if __name__ == "__main__":
+    main()
